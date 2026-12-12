@@ -1,0 +1,404 @@
+openapi: 3.0.3
+info:
+  title: NordicRent API v2
+  version: 2.0.0
+  description: |
+    REST API för uthyrning av friluftsutrustning (MySQL + MongoDB).
+    Alla fel har formatet {"error":{"code":"...","message":"..."}}.
+servers:
+  - url: /
+
+paths:
+  # 1. Health
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Kontrollera att API:t svarar
+      responses:
+        "200": { description: 'API:t svarar med {"status":"ok"}' }
+
+  # 2 och 4. Lista och skapa utrustning
+  /api/equipment:
+    get:
+      tags: [Equipment]
+      summary: Lista utrustning (svarar alltid med en array)
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [available, unavailable] }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: depot
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [name, -name, dailyRate, -dailyRate] }
+      responses:
+        "200": { $ref: "#/components/responses/EquipmentList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Equipment]
+      summary: Skapa utrustning (alla fem fält krävs)
+      requestBody: { $ref: "#/components/requestBodies/EquipmentInput" }
+      responses:
+        "201": { $ref: "#/components/responses/EquipmentCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  # 3, 5, 6 och 7. En utrustning
+  /api/equipment/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Equipment]
+      summary: Hämta en utrustning
+      responses:
+        "200": { $ref: "#/components/responses/Equipment" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Equipment]
+      summary: Ersätt alla fem fält
+      requestBody: { $ref: "#/components/requestBodies/EquipmentInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Equipment" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+    patch:
+      tags: [Equipment]
+      summary: Ändra bara de fält som skickas (minst ett)
+      requestBody: { $ref: "#/components/requestBodies/EquipmentPatch" }
+      responses:
+        "200": { $ref: "#/components/responses/Equipment" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+    delete:
+      tags: [Equipment]
+      summary: Ta bort (status retired). Aktiv bokning ger 409.
+      responses:
+        "204": { description: Borttagen, ingen body }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  # 8 och 9. Kategorier och depåer
+  /api/categories:
+    get:
+      tags: [Lookups]
+      summary: Lista kategorier
+      responses:
+        "200": { $ref: "#/components/responses/LookupList" }
+  /api/depots:
+    get:
+      tags: [Lookups]
+      summary: Lista depåer
+      responses:
+        "200": { $ref: "#/components/responses/LookupList" }
+
+  # 10 och 12. Lista och skapa bokningar
+  /api/bookings:
+    get:
+      tags: [Bookings]
+      summary: Lista bokningar med rader
+      responses:
+        "200": { $ref: "#/components/responses/BookingList" }
+    post:
+      tags: [Bookings]
+      summary: Skapa bokning i en transaktion. Dubbelbokning ger 409.
+      requestBody: { $ref: "#/components/requestBodies/BookingInput" }
+      responses:
+        "201": { $ref: "#/components/responses/BookingCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  # 11. En bokning
+  /api/bookings/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Bookings]
+      summary: Hämta en bokning med rader
+      responses:
+        "200": { $ref: "#/components/responses/Booking" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # 13. Ändra bokningsstatus
+  /api/bookings/{id}/status:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Bookings]
+      summary: Ändra status, t.ex. avboka. Otillåtet byte ger 409.
+      requestBody: { $ref: "#/components/requestBodies/BookingStatusInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Booking" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  # 14. Skapa rapport (MongoDB)
+  /api/reports:
+    post:
+      tags: [Reports]
+      summary: Spara en rapport i MongoDB (utrustningen måste finnas)
+      requestBody: { $ref: "#/components/requestBodies/ReportInput" }
+      responses:
+        "201": { $ref: "#/components/responses/ReportCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  # 15. Rapporter för en utrustning
+  /api/reports/equipment/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Reports]
+      summary: Lista rapporter för en utrustning (nyaste först)
+      responses:
+        "200": { $ref: "#/components/responses/ReportList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+# ---------- Delar som används på flera ställen ----------
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Positivt heltal
+      schema: { type: integer, minimum: 1, example: 1 }
+
+  # Det klienten skickar i bodyn (POST, PUT, PATCH)
+  requestBodies:
+    EquipmentInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/EquipmentInput" }
+    EquipmentPatch:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/EquipmentPatch" }
+    BookingInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/BookingInput" }
+    BookingStatusInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/BookingStatusInput" }
+    ReportInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ReportInput" }
+
+  # Det servern svarar med
+  responses:
+    Equipment:
+      description: Utrustningen
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Equipment" }
+    EquipmentList:
+      description: Lista med utrustning
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: "#/components/schemas/Equipment" }
+    EquipmentCreated:
+      description: Skapad. Headern Location visar adressen.
+      headers:
+        Location: { schema: { type: string, example: /api/equipment/9 } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Equipment" }
+    LookupList:
+      description: Lista med id och namn
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: "#/components/schemas/Lookup" }
+    Booking:
+      description: Bokningen med rader
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Booking" }
+    BookingList:
+      description: Alla bokningar
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: "#/components/schemas/Booking" }
+    BookingCreated:
+      description: Skapad. Headern Location visar adressen.
+      headers:
+        Location: { schema: { type: string, example: /api/bookings/4 } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Booking" }
+    ReportCreated:
+      description: Rapporten sparades
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Report" }
+    ReportList:
+      description: Rapporterna (kan vara en tom array)
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: "#/components/schemas/Report" }
+    BadRequest:
+      description: Ogiltigt id, ogiltig data, okänt fält eller trasig JSON
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Finns inte
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: Krockar med befintlig data, t.ex. dubbelbokning
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    UnsupportedMediaType:
+      description: Content-Type är inte application/json
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  # Hur JSON-datan ser ut. Exemplen fylls i vid "Try it out" i Swagger.
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+
+    Equipment:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        depot: { type: string }
+        dailyRate: { type: number }
+        status: { type: string, enum: [available, unavailable] }
+
+    EquipmentInput:
+      type: object
+      required: [name, category, depot, dailyRate, status]
+      additionalProperties: false
+      properties:
+        name: { type: string, example: Tält 3p Lätt }
+        category: { type: string, example: Tält }
+        depot: { type: string, example: NordicRent City }
+        dailyRate: { type: number, example: 179 }
+        status: { type: string, enum: [available, unavailable] }
+
+    EquipmentPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        category: { type: string }
+        depot: { type: string }
+        dailyRate: { type: number }
+        status: { type: string, enum: [available, unavailable] }
+      example: { dailyRate: 159 }
+
+    Lookup:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+
+    BookingItem:
+      type: object
+      required: [equipmentId, quantity]
+      additionalProperties: false
+      properties:
+        equipmentId: { type: integer, example: 1 }
+        quantity: { type: integer, example: 1 }
+
+    Booking:
+      type: object
+      properties:
+        id: { type: integer }
+        customerId: { type: integer }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/BookingItem" }
+
+    BookingInput:
+      type: object
+      required: [customerId, startDate, endDate, items]
+      additionalProperties: false
+      properties:
+        customerId: { type: integer, example: 1 }
+        startDate: { type: string, format: date, example: "2026-12-20" }
+        endDate: { type: string, format: date, example: "2026-12-21" }
+        items:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/BookingItem" }
+
+    BookingStatusInput:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+      example: { status: cancelled }
+
+    Report:
+      type: object
+      properties:
+        id: { type: string }
+        equipmentId: { type: integer }
+        notes: { type: string }
+        checklist: { type: array, items: { type: string } }
+        damageFlag: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    ReportInput:
+      type: object
+      required: [equipmentId, notes, checklist, damageFlag]
+      additionalProperties: false
+      properties:
+        equipmentId: { type: integer, example: 1 }
+        notes: { type: string, example: Kontrollerat remmar }
+        checklist:
+          type: array
+          items: { type: string }
+          example: [pinnar, tältduk]
+        damageFlag: { type: boolean, example: false }
