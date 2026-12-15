@@ -1,4 +1,4 @@
-// * validering för bokningar.
+// * Validation for bookings.
 
 const { ApiError } = require("../utils/ApiError");
 
@@ -13,8 +13,8 @@ function isPositiveInteger(value) {
   return Number.isInteger(value) && value > 0 && value <= 4294967295;
 }
 
-// Kontrollerar att texten är ett riktigt datum i formatet ÅÅÅÅ-MM-DD.
-// "2026-02-31" finns inte i kalendern och blir därför false.
+// Checks that the text is a real date in the format YYYY-MM-DD.
+// "2026-02-31" does not exist in the calendar, so it returns false.
 function isRealDate(text) {
   if (typeof text !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
     return false;

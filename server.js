@@ -1,4 +1,4 @@
-//* startar servern
+//* Starts the server
 // ? npm start
 
 require("dotenv").config();

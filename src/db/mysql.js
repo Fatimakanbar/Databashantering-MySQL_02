@@ -1,4 +1,4 @@
-//* MySQL-pool som hela appen delar på.
+//* MySQL pool shared by the whole app.
 
 const mysql = require("mysql2/promise");
 const pool = mysql.createPool({
@@ -7,7 +7,7 @@ const pool = mysql.createPool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME || "nordicrent",
-  connectionLimit: 5, // Högst 5 anslutningar samtidigt
+  connectionLimit: 5, // At most 5 connections at the same time
   dateStrings: true,
 
   allowPublicKeyRetrieval: true,

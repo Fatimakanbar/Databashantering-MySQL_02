@@ -1,14 +1,14 @@
-//? små hjälpfunktioner som används på många ställen.
-//!felklass.
+//? Small helpers that are used in many places.
+//! Error class.
 
-// "extends Error" betyder att ApiError ärver allt från JavaScripts vanliga Error.
+// "extends Error" means that ApiError inherits everything from JavaScript's normal Error.
 class ApiError extends Error {
   constructor(status, code, message) {
     super(message);
 
     this.name = "ApiError";
-    this.status = status; // *HTTP-statuskod, t.ex. 400, 404 eller 409
-    this.code = code; //* Kort felkod som klienten kan läsa, t.ex. "INVALID_ID"
+    this.status = status; // *HTTP status code, e.g. 400, 404 or 409
+    this.code = code; //* Short error code that the client can read, e.g. "INVALID_ID"
   }
 }
 

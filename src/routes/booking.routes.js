@@ -1,4 +1,4 @@
-//! routes 10–13 (bokningar).
+//! routes 10–13 (bookings).
 
 const express = require("express");
 const { asyncRoute } = require("../middleware/asyncRoute");

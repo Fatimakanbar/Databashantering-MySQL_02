@@ -1,4 +1,4 @@
-//* bygger Express-appen
+//* Builds the Express app
 
 const path = require("node:path");
 const fs = require("node:fs");
@@ -6,11 +6,11 @@ const express = require("express");
 const swaggerUi = require("swagger-ui-express");
 const YAML = require("yaml");
 
-// *Databaser
+// *Databases
 const { pool } = require("./src/db/mysql");
 const { reportsCollection } = require("./src/db/mongo");
 
-//* Repositories (databas)
+//* Repositories (database)
 const {
   EquipmentRepository,
 } = require("./src/repositories/EquipmentRepository");
@@ -18,7 +18,7 @@ const { BookingRepository } = require("./src/repositories/BookingRepository");
 const { LookupRepository } = require("./src/repositories/LookupRepository");
 const { ReportRepository } = require("./src/repositories/ReportRepository");
 
-// *Services (regler)
+// *Services (rules)
 const { EquipmentService } = require("./src/services/EquipmentService");
 const { BookingService } = require("./src/services/BookingService");
 const { ReportService } = require("./src/services/ReportService");
@@ -29,7 +29,7 @@ const { createLookupRouter } = require("./src/routes/lookup.routes");
 const { createBookingRouter } = require("./src/routes/booking.routes");
 const { createReportRouter } = require("./src/routes/report.routes");
 
-// *Felhantering
+// *Error handling
 const {
   notFoundHandler,
   errorHandler,
@@ -53,7 +53,7 @@ function createApp() {
     equipmentRepository,
   );
 
-  //* visar att API:t svarar
+  //* Shows that the API is responding
   app.get("/api/health", (req, res) => {
     res.status(200).json({ status: "ok", service: "NordicRent API v2" });
   });

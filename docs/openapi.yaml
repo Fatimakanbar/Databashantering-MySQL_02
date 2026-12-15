@@ -17,7 +17,7 @@ paths:
       responses:
         "200": { description: 'API:t svarar med {"status":"ok"}' }
 
-  # 2 och 4. Lista och skapa utrustning
+  # 2 and 4. List and create equipment
   /api/equipment:
     get:
       tags: [Equipment]
@@ -47,7 +47,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
 
-  # 3, 5, 6 och 7. En utrustning
+  # 3, 5, 6 and 7. One equipment item
   /api/equipment/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -85,7 +85,7 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
-  # 8 och 9. Kategorier och depåer
+  # 8 and 9. Categories and depots
   /api/categories:
     get:
       tags: [Lookups]
@@ -99,7 +99,7 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/LookupList" }
 
-  # 10 och 12. Lista och skapa bokningar
+  # 10 and 12. List and create bookings
   /api/bookings:
     get:
       tags: [Bookings]
@@ -116,7 +116,7 @@ paths:
         "409": { $ref: "#/components/responses/Conflict" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
 
-  # 11. En bokning
+  # 11. One booking
   /api/bookings/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -128,7 +128,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
 
-  # 13. Ändra bokningsstatus
+  # 13. Change booking status
   /api/bookings/{id}/status:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -143,7 +143,7 @@ paths:
         "409": { $ref: "#/components/responses/Conflict" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
 
-  # 14. Skapa rapport (MongoDB)
+  # 14. Create report (MongoDB)
   /api/reports:
     post:
       tags: [Reports]
@@ -155,7 +155,7 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
 
-  # 15. Rapporter för en utrustning
+  # 15. Reports for one equipment item
   /api/reports/equipment/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -167,7 +167,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
 
-# ---------- Delar som används på flera ställen ----------
+# ---------- Parts that are used in several places ----------
 components:
   parameters:
     Id:
@@ -177,7 +177,7 @@ components:
       description: Positivt heltal
       schema: { type: integer, minimum: 1, example: 1 }
 
-  # Det klienten skickar i bodyn (POST, PUT, PATCH)
+  # What the client sends in the body (POST, PUT, PATCH)
   requestBodies:
     EquipmentInput:
       required: true
@@ -205,7 +205,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ReportInput" }
 
-  # Det servern svarar med
+  # What the server responds with
   responses:
     Equipment:
       description: Utrustningen
@@ -285,7 +285,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
 
-  # Hur JSON-datan ser ut. Exemplen fylls i vid "Try it out" i Swagger.
+  # What the JSON data looks like. Swagger fills in the examples in "Try it out".
   schemas:
     Error:
       type: object

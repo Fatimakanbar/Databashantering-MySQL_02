@@ -1,4 +1,4 @@
-//* SQL-frågor och transaktioner för bokningar.
+//* SQL queries and transactions for bookings.
 
 class BookingRepository {
   constructor(pool) {

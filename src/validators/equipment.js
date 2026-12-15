@@ -1,14 +1,14 @@
-//* kontrollerar data från klienten INNAN vi sparar något.
-//* validering för utrustning.
+//* Checks data from the client BEFORE we save anything.
+//* Validation for equipment.
 
 const { ApiError } = require("../utils/ApiError");
 
-// ?De enda fält som klienten får skicka. "id" bestäms av servern.
+// ?The only fields the client may send. "id" is decided by the server.
 const EDITABLE_FIELDS = ["name", "category", "depot", "dailyRate", "status"];
 const STATUSES = ["available", "unavailable"];
 const SORT_OPTIONS = ["name", "-name", "dailyRate", "-dailyRate"];
 
-// ?Liten hjälpfunktion så att vi inte skriver samma rad många gånger.
+// ?Small helper so that we do not write the same line many times.
 function validationError(message) {
   return new ApiError(400, "VALIDATION_ERROR", message);
 }
@@ -27,14 +27,14 @@ function checkText(value, fieldName, maxLength) {
 }
 
 function validateEquipmentBody(body, { partial }) {
-  // ? Bodyn måste vara ett JSON-objekt (inte null, inte en array, inte saknas).
+  // ? The body must be a JSON object (not null, not an array, not missing).
   if (body === null || typeof body !== "object" || Array.isArray(body)) {
     throw validationError("The request body must be a JSON object");
   }
 
   const fields = Object.keys(body);
 
-  // ? Stoppa okända fält, t.ex. "id" eller "secretField".
+  // ? Stop unknown fields, e.g. "id" or "secretField".
   const unknownFields = fields.filter(
     (field) => !EDITABLE_FIELDS.includes(field),
   );
@@ -42,12 +42,12 @@ function validateEquipmentBody(body, { partial }) {
     throw validationError(`Unknown field(s): ${unknownFields.join(", ")}`);
   }
 
-  // ? PATCH: minst ett fält måste skickas.
+  // ? PATCH: at least one field must be sent.
   if (partial && fields.length === 0) {
     throw validationError("PATCH needs at least one field");
   }
 
-  // ? POST/PUT: alla fem fält måste skickas.
+  // ? POST/PUT: all five fields must be sent.
   if (!partial) {
     const missingFields = EDITABLE_FIELDS.filter(
       (field) => !fields.includes(field),
@@ -57,7 +57,7 @@ function validateEquipmentBody(body, { partial }) {
     }
   }
 
-  // ? Kontrollera varje fält som skickades och spara det godkända värdet i result.
+  // ? Check every field that was sent and save the approved value in result.
   const result = {};
 
   if (body.name !== undefined) {
@@ -72,8 +72,8 @@ function validateEquipmentBody(body, { partial }) {
 
   if (body.dailyRate !== undefined) {
     const rate = body.dailyRate;
-    //? Måste vara ett tal, större än 0, högst 100000 och högst två decimaler.
-    // *toFixed(2) avrundar till två decimaler – om talet ändras hade det fler decimaler.
+    //? Must be a number, greater than 0, at most 100000 and at most two decimals.
+    // *toFixed(2) rounds to two decimals – if the number changes, it had more decimals.
     if (
       typeof rate !== "number" ||
       !Number.isFinite(rate) ||
@@ -126,7 +126,7 @@ function validateEquipmentQuery(query) {
     filters.depot = query.depot.trim();
   }
 
-  //? sort jämförs mot en vitlista. Klientens text hamnar aldrig direkt i SQL.
+  //? sort is compared with a whitelist. The client's text never goes directly into SQL.
   if (query.sort !== undefined) {
     if (!SORT_OPTIONS.includes(query.sort)) {
       throw new ApiError(

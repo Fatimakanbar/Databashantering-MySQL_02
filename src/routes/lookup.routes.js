@@ -1,4 +1,4 @@
-//* FIL:  lookup.routes.js – routes 8–9 (kategorier och depåer).
+//* FILE: lookup.routes.js – routes 8–9 (categories and depots).
 //! routes 8–9
 
 const express = require("express");

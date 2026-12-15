@@ -1,4 +1,4 @@
-//* regler för bokningar.
+//* Rules for bookings.
 
 const { ApiError } = require("../utils/ApiError");
 const { toApiBooking } = require("../utils/mappers");
@@ -10,7 +10,7 @@ const ALLOWED_STATUS_CHANGES = {
   completed: [],
 };
 
-// Antal hyrdagar mellan två datum. 2026-06-01 -> 2026-06-05 = 4 dagar (minst 1).
+// Number of rental days between two dates. 2026-06-01 -> 2026-06-05 = 4 days (at least 1).
 function countDays(startDate, endDate) {
   const milliseconds = new Date(endDate) - new Date(startDate);
   const days = milliseconds / (1000 * 60 * 60 * 24);
@@ -34,7 +34,7 @@ class BookingService {
     });
   }
 
-  //? db används när vi läser inne i en transaktion (annars poolen).
+  //? db is used when we read inside a transaction (otherwise the pool).
   async getById(id, db) {
     const booking = await this.repository.findBookingById(id, db);
     if (!booking) {
@@ -47,7 +47,7 @@ class BookingService {
   // * bookings
   async create(booking) {
     return this.repository.withTransaction(async (conn) => {
-      //* samtidiga bokningar av samma utrustning får då vänta på varandra.
+      //* Simultaneous bookings of the same equipment then have to wait for each other.
       const prices = [];
       for (const item of booking.items) {
         const equipment = await this.repository.lockEquipment(
@@ -80,7 +80,7 @@ class BookingService {
         );
       }
 
-      // *är utrustningen redan bokad under samma datum? Då är det en konflikt (409).
+      // *Is the equipment already booked on the same dates? Then it is a conflict (409).
       for (const item of booking.items) {
         const overlap = await this.repository.hasOverlap(
           item.equipmentId,
@@ -97,7 +97,7 @@ class BookingService {
         }
       }
 
-      //* Spara bokningen.
+      //* Save the booking.
       const bookingId = await this.repository.insertBooking(
         {
           customerId: booking.customerId,

@@ -1,14 +1,14 @@
 USE nordicrent;
 
--- *UPPGIFT 1: JOIN med 3 tabeller (equipment, categories, depots)
---? Fråga: Visa all utrustning med kategori-namn och vilken stad depån ligger i.
+-- * TASK 1: JOIN with 3 tables (equipment, categories, depots)
+-- ? Question: Show all equipment with its category name and the city of its depot.
 
 SELECT e.name, c.name, d.city FROM equipment e JOIN categories c ON e.category_id = c.id JOIN depots d ON e.depot_id = d.id;
 
 
 
---* UPPGIFT 1: Nästlad SELECT (Subquery i WHERE)
---? Fråga: Vilka utrustningar tillhör kategorin "Tält"?
+-- * TASK 1: Nested SELECT (subquery in WHERE)
+-- ? Question: Which equipment belongs to the category "Tält"?
 
 SELECT e.id, e.name, e.daily_price 
 FROM equipment e
@@ -18,8 +18,8 @@ WHERE e.category_id = (
 
 
 
--- *UPPGIFT 3: Nästlad SELECT (Subquery med aggregat)
---? Fråga: Vilka kunder har gjort fler än 0 bokningar? (Hämtar kunder som finns i bookings)
+-- * TASK 3: Nested SELECT (subquery with an aggregate)
+-- ? Question: Which customers have made more than 0 bookings? (Gets customers found in bookings)
 
 SELECT id, first_name, last_name, email 
 FROM customers
@@ -29,8 +29,8 @@ WHERE id IN (
 
 
 
--- *UPPGIFT 4: JOIN med 3 tabeller (equipment, categories, depots)
---? Fråga: Visa all utrustning med dess kategori-namn och vilken depå den finns på.
+-- * TASK 4: JOIN with 3 tables (equipment, categories, depots)
+-- ? Question: Show all equipment with its category name and the depot it is at.
 
 SELECT 
     e.id AS utrustning_id,
@@ -44,8 +44,8 @@ JOIN depots d ON e.depot_id = d.id;
 
 
 
---* UPPGIFT 5: JOIN med 3 tabeller (bookings, customers, booking_lines)
---? Fråga: Visa alla bokningar, vem som bokat och hur många rader (utrustningar) bokningen innehåller.
+-- * TASK 5: JOIN with 3 tables (bookings, customers, booking_lines)
+-- ? Question: Show all bookings, who booked, and how many lines (equipment items) each booking has.
 
 SELECT 
     b.id AS boknings_id,
@@ -59,8 +59,8 @@ GROUP BY b.id, c.first_name, c.last_name, b.start_date;
 
 
 
--- *UPPGIFT 6: GROUP BY (Sammanställning)
--- ?Fråga: Hur många utrustningar finns det per kategori? 
+-- * TASK 6: GROUP BY (summary)
+-- ? Question: How many equipment items are there per category? 
 SELECT 
     c.name AS kategori,
     COUNT(e.id) AS antal_utrustningar

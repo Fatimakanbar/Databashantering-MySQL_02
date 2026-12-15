@@ -1,4 +1,4 @@
-//*anslutning till MongoDB.
+//* Connection to MongoDB.
 
 const { MongoClient } = require("mongodb");
 const client = new MongoClient(

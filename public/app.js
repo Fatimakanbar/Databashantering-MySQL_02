@@ -1,4 +1,4 @@
-//*  NordicRent-klient: fetch skickar HTTP-förfrågningar.
+//*  NordicRent client: fetch sends HTTP requests.
 "use strict";
 
 const API = "/api/equipment";
@@ -10,8 +10,8 @@ const rowsElement = byId("equipment-rows");
 const dialog = byId("equipment-dialog");
 const form = byId("equipment-form");
 
-// ?Obs: kontrollera alltid response.ok. fetch() lyckas även vid 400, 404 och 500.
-// ?Obs: vissa lyckade svar (DELETE 204) har ingen svarskropp alls.
+// ?Note: always check response.ok. fetch() succeeds even for 400, 404 and 500.
+// ?Note: some successful responses (DELETE 204) have no response body at all.
 async function request(url, options = {}) {
   let response;
   try {
@@ -35,7 +35,7 @@ async function request(url, options = {}) {
     }
   }
   if (!response.ok) {
-    // ?Använd i första hand felformatet från API v2; annars en säker reservlösning för äldre endpoints.
+    // ?Prefer the error format from API v2; otherwise use a safe fallback for older endpoints.
     throw new Error(
       data?.error?.message ||
         data?.message ||
@@ -58,7 +58,7 @@ function normalize(record) {
 
 function showToast(message, isError = false) {
   const toast = byId("toast");
-  toast.textContent = message; //? textContent förhindrar HTML-/skriptinjektion.
+  toast.textContent = message; //? textContent prevents HTML/script injection.
   toast.classList.toggle("error", isError);
   toast.hidden = false;
   clearTimeout(toastTimer);
@@ -67,7 +67,7 @@ function showToast(message, isError = false) {
   }, 4000);
 }
 
-// ?Obs: renderingen ändrar inte inventory, den läser bara från den och ritar upp DOM-element.
+// ?Note: rendering does not change inventory, it only reads from it and draws DOM elements.
 function td(text, className = "") {
   const el = document.createElement("td");
   el.textContent = String(text);
@@ -150,7 +150,7 @@ function render() {
 async function loadInventory() {
   try {
     const data = await request(API);
-    // ?Kontraktet är en array med objekt; detta visar studenterna vad deras GET måste returnera.
+    // ?The contract is an array of objects; this shows students what their GET must return.
     if (!Array.isArray(data))
       throw new Error("GET /api/equipment must return a JSON array.");
     inventory = data.map(normalize);
@@ -187,7 +187,7 @@ async function submitForm(event) {
     dailyRate: Number(form.elements.dailyRate.value),
     status: form.elements.status.value,
   };
-  // ?Kontroller i gränssnittet är bra för användaren, men backend MÅSTE ändå validera allt själv.
+  // ?Checks in the UI are good for the user, but the backend MUST still validate everything itself.
   if (
     input.name.length < 2 ||
     input.category.length < 2 ||
@@ -235,7 +235,7 @@ async function deleteItem(item) {
   }
 }
 
-//*  Händelsehanterarna registreras först när DOM:en är klar, eftersom skriptet laddas med defer.
+//*  The event handlers are registered once the DOM is ready, because the script is loaded with defer.
 byId("add-btn").addEventListener("click", () => openEditor());
 byId("refresh-btn").addEventListener("click", loadInventory);
 byId("search").addEventListener("input", render);

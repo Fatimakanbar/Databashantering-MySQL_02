@@ -1,4 +1,4 @@
-//* mappers.js – översätter mellan databasen och API:ets JSON.
+//* mappers.js – translates between the database and the API's JSON.
 
 function toApiEquipment(row) {
   return {
@@ -6,12 +6,12 @@ function toApiEquipment(row) {
     name: row.name,
     category: row.category_name,
     depot: row.depot_name,
-    dailyRate: Number(row.daily_price), // ?mysql2 ger DECIMAL som text, därför Number()
+    dailyRate: Number(row.daily_price), // ?mysql2 returns DECIMAL as text, hence Number()
     status: row.status === "available" ? "available" : "unavailable",
   };
 }
 
-//? API-status -> databasstatus. "unavailable" sparas som "maintenance".
+//? API status -> database status. "unavailable" is saved as "maintenance".
 function toDbStatus(apiStatus) {
   if (apiStatus === "available") {
     return "available";
@@ -19,7 +19,7 @@ function toDbStatus(apiStatus) {
   return "maintenance";
 }
 
-//* BOKNING
+//* BOOKING
 
 function toApiBooking(row, lines) {
   return {
@@ -35,8 +35,8 @@ function toApiBooking(row, lines) {
   };
 }
 
-// * RAPPORT (MongoDB)
-//?MongoDB ger varje dokument ett _id (ObjectId). I API:et heter det "id" och är en text.
+// * REPORT (MongoDB)
+//?MongoDB gives every document an _id (ObjectId). In the API it is called "id" and is a string.
 
 function toApiReport(doc) {
   return {

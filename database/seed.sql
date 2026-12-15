@@ -7,7 +7,7 @@ TRUNCATE TABLE customers;
 TRUNCATE TABLE categories;
 TRUNCATE TABLE depots;
 SET FOREIGN_KEY_CHECKS = 1;
---!---------------------------------------------------------
+-- !---------------------------------------------------------
 USE nordicrent;
 
 INSERT INTO depots (name, city, address) VALUES

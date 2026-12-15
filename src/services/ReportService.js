@@ -1,15 +1,15 @@
 /*
-? regler för rapporter.
- * Rapporterna ligger i MongoDB och utrustningen i MySQL. Det finns ingen
- * foreign key mellan två olika databaser, så servicen kontrollerar själv
- * att utrustningen finns i MySQL (annars 404).
+? Rules for reports.
+ * The reports are in MongoDB and the equipment is in MySQL. There is no
+ * foreign key between two different databases, so the service itself checks
+ * that the equipment exists in MySQL (otherwise 404).
  */
 
 const { ApiError } = require("../utils/ApiError");
 const { toApiReport } = require("../utils/mappers");
 
 class ReportService {
-  // *Två repositories skickas in: ett för MongoDB och ett för MySQL.
+  // *Two repositories are passed in: one for MongoDB and one for MySQL.
   constructor(reportRepository, equipmentRepository) {
     this.reportRepository = reportRepository;
     this.equipmentRepository = equipmentRepository;

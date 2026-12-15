@@ -1,4 +1,4 @@
-//* ALL kontakt med databasen (SQL och MongoDB).
+//* All database access (SQL) for equipment.
 
 const SELECT_EQUIPMENT = `
   SELECT e.id, e.name, e.daily_price, e.status,
@@ -22,7 +22,7 @@ class EquipmentRepository {
 
   async findAll(filters) {
     let sql = SELECT_EQUIPMENT + " WHERE e.status <> 'retired'";
-    const params = []; // Värdena till ?-tecknen, i samma ordning
+    const params = []; // Values for the ? placeholders, in the same order
 
     if (filters.status === "available") {
       sql += " AND e.status = 'available'";
@@ -39,14 +39,14 @@ class EquipmentRepository {
       params.push(filters.depot);
     }
 
-    //* Om ingen sort skickades sorteras  id.
+    //* If no sort was sent, sort by id.
     sql += " ORDER BY " + (ORDER_BY[filters.sort] || "e.id ASC");
 
     const [rows] = await this.pool.execute(sql, params);
     return rows;
   }
 
-  //* Hämtar en aktiv utrustning, eller null om den inte finns.
+  //* Gets one active equipment item, or null if it does not exist.
   async findById(id) {
     const [rows] = await this.pool.execute(
       SELECT_EQUIPMENT + " WHERE e.id = ? AND e.status <> 'retired'",

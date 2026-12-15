@@ -1,9 +1,9 @@
-//? affärsregler Här bestäms vad som är tillåtet    // regler för utrustning.
+//? Business rules: this is where we decide what is allowed for equipment.
 /*
- * Regler:
- *   - Saknad utrustning ger 404.
- *   - Kategori och depå måste finnas i databasen (annars 400).
- *   - DELETE = "retire". Utrustning med aktiv bokning kan inte tas bort (409).
+ * Rules:
+ *   - Missing equipment gives 404.
+ *   - The category and depot must exist in the database (otherwise 400).
+ *   - DELETE = "retire". Equipment with an active booking cannot be deleted (409).
  */
 
 const { ApiError } = require("../utils/ApiError");
@@ -17,9 +17,10 @@ class EquipmentService {
 
   async list(filters) {
     const rows = await this.repository.findAll(filters);
-    return rows.map(toApiEquipment); // Gör om varje databasrad till API-format
+    return rows.map(toApiEquipment); // Converts every database row to the API format
   }
 
+  // * Helper function no. 1
   async getById(id) {
     const row = await this.repository.findById(id);
     if (!row) {
@@ -34,7 +35,7 @@ class EquipmentService {
   }
 
   async replace(id, data) {
-    await this.getById(id); // *visar 404 om utrustningen inte finns
+    await this.getById(id); // *Gives 404 if the equipment does not exist
     const dbData = await this.toDbData(data);
     await this.repository.update(id, dbData);
     return this.getById(id);

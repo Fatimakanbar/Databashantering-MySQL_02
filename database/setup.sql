@@ -1,9 +1,9 @@
--- !primär key
--- ?främmande key
---*unika fält lämpliga datatyper och rimliga regler vid borttagning
+-- ! primary key
+-- ? foreign key
+-- * unique fields, suitable data types and reasonable rules for deletion
 
---förklara minst ett eget normaliseringsval
---samband mellan backend och frontend
+-- explain at least one normalization choice of your own
+-- the connection between backend and frontend
 
 
 DROP DATABASE IF EXISTS nordicrent;
@@ -13,7 +13,7 @@ CREATE DATABASE nordicrent
   
 USE nordicrent;
 
---* KUNDER 
+-- * CUSTOMERS 
 CREATE TABLE customers (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   first_name   VARCHAR(50)  NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE customers (
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- * DEPÅER 
+-- * DEPOTS 
 CREATE TABLE depots (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name         VARCHAR(80)  NOT NULL,
@@ -32,14 +32,14 @@ CREATE TABLE depots (
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
---?  KATEGORIER 
+-- ? CATEGORIES 
 CREATE TABLE categories (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name         VARCHAR(60)  NOT NULL UNIQUE,
   description  VARCHAR(255)
 ) ENGINE=InnoDB;
 
--- ? UTRUSTNING 
+-- ? EQUIPMENT 
 CREATE TABLE equipment (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name         VARCHAR(100) NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE equipment (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
---?  BOKNINGAR 
+-- ? BOOKINGS 
 CREATE TABLE bookings (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   customer_id  INT UNSIGNED NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE bookings (
   CONSTRAINT chk_booking_dates CHECK (end_date >= start_date)
 ) ENGINE=InnoDB;
 
---?  BOKNINGSRAder 
+-- ? BOOKING LINES 
 CREATE TABLE booking_lines (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   booking_id    INT UNSIGNED NOT NULL,
@@ -87,7 +87,7 @@ CREATE TABLE booking_lines (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
---!APP-användare
+-- ! APP user
 CREATE USER IF NOT EXISTS 'nordicrent_app'@'localhost'
   IDENTIFIED BY 'ChangeMe_AppPw1!';
 GRANT SELECT, INSERT, UPDATE, DELETE

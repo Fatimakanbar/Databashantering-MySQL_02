@@ -1,16 +1,17 @@
-// * gör om ett ID från URL:en till ett säkert heltal.
-// ? req.params.id är alltid en TEXT, t.ex. "7" eller "abc".
-//? Vi stoppar felaktiga ID:n här, INNAN vi frågar databasen.
+// * Converts an ID from the URL to a safe integer.
+// ? req.params.id is always a STRING, e.g. "7" or "abc".
+//? We stop invalid IDs here, BEFORE we query the database.
 
 const { ApiError } = require("./ApiError");
 
-// Största värdet för mysql
+// The largest value for INT UNSIGNED in MySQL
 const MAX_ID = 4294967295;
 
 function parseId(raw) {
-  const text = String(raw); // Se till att vi har en sträng
+  const text = String(raw); // Make sure we have a string
   const id = Number(text);
 
+  //* Helper function no. 2
   const isPositiveInteger = /^[1-9]\d*$/.test(text);
 
   if (!isPositiveInteger || id > MAX_ID) {

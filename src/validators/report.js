@@ -1,10 +1,10 @@
-//*validering för MongoDB-rapporter.
+//* Validation for MongoDB reports.
 
 const { ApiError } = require("../utils/ApiError");
 
 const REPORT_FIELDS = ["equipmentId", "notes", "checklist", "damageFlag"];
 
-// !Skapar ett ApiError med status 400 och koden VALIDATION_ERROR för ogiltig indata.
+// !Creates an ApiError with status 400 and the code VALIDATION_ERROR for invalid input.
 function validationError(message) {
   return new ApiError(400, "VALIDATION_ERROR", message);
 }
@@ -21,7 +21,7 @@ function validateReportBody(body) {
     throw validationError(`Unknown field(s): ${unknownFields.join(", ")}`);
   }
 
-  //* equipmentId: positivt heltal (ID för utrustningen i MySQL)
+  //* equipmentId: positive integer (ID of the equipment in MySQL)
   if (
     !Number.isInteger(body.equipmentId) ||
     body.equipmentId <= 0 ||
@@ -30,7 +30,7 @@ function validateReportBody(body) {
     throw validationError("equipmentId must be a positive integer");
   }
 
-  //* notes: text med 1–1000 tecken
+  //* notes: text with 1–1000 characters
   if (
     typeof body.notes !== "string" ||
     body.notes.trim() === "" ||
@@ -39,7 +39,7 @@ function validateReportBody(body) {
     throw validationError("notes must be a text with 1-1000 characters");
   }
 
-  // *checklist: en lista där varje sak är en text som inte är tom
+  // *checklist: a list where every item is a non-empty string
   if (!Array.isArray(body.checklist)) {
     throw validationError("checklist must be a list of texts");
   }
@@ -49,7 +49,7 @@ function validateReportBody(body) {
     }
   }
 
-  // !damageFlag: måste vara true eller false (inte "yes")
+  // !damageFlag: must be true or false (not "yes")
   if (typeof body.damageFlag !== "boolean") {
     throw validationError("damageFlag must be true or false");
   }

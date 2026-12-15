@@ -1,6 +1,6 @@
 const { ApiError } = require("../utils/ApiError");
 
-// Okänd adress
+// Unknown address
 function notFoundHandler(req, res, next) {
   next(new ApiError(404, "NOT_FOUND", "Route not found"));
 }
@@ -23,7 +23,7 @@ function errorHandler(err, req, res, next) {
     code = "BODY_TOO_LARGE";
     message = "The request body is too large (max 16 KB)";
   } else {
-    // Oväntat fel (t.ex. databasen är nere)
+    // Unexpected error (e.g. the database is down)
     console.error("Unexpected error:", err);
   }
 

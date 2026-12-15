@@ -1,4 +1,4 @@
-//* läser kategorier och depåer.
+//* Reads categories and depots.
 
 class LookupRepository {
   constructor(pool) {

@@ -1,89 +1,234 @@
 # NordicRent API v2
 
-REST API för uthyrning av friluftsutrustning. Byggt med **Node.js + Express**, **MySQL** (utrustning, kategorier, depåer, kunder, bokningar) och **MongoDB** (utrustningsrapporter). API:t dokumenteras med **OpenAPI 3** och visas i **Swagger UI**. Den färdiga frontend (i `public/`) använder samma API.
+REST API for renting out outdoor equipment. Built with **Node.js + Express**, **MySQL** (equipment, categories, depots, customers, bookings) and **MongoDB** (equipment reports). The API is documented with **OpenAPI 3** and shown in **Swagger UI**. The frontend in `public/` uses the same API.
 
 ---
 
-## 1. Mappstruktur
+## 1. Requirements
+
+| Program | Version                                   |
+| ------- | ----------------------------------------- |
+| Node.js | 20 or newer (tested with 26)              |
+| MySQL   | 8 or newer (tested with 9.7), port 3306   |
+| MongoDB | 6 or newer, running locally on port 27017 |
+
+MongoDB is only needed for the report routes. The server starts without it, but it does not start without MySQL.
+
+---
+
+## 2. Getting started
+
+Open a terminal in the project folder (the folder that contains `package.json`) and follow the steps for your system.
+
+> **Warning:** `setup.sql` deletes and recreates the `nordicrent` database, and `seed.sql` replaces all its data. Run them the first time, or when you want to reset the test data.
+
+### Windows (PowerShell)
+
+1. Install [Node.js](https://nodejs.org), [MySQL](https://dev.mysql.com/downloads/) and [MongoDB Community](https://www.mongodb.com/try/download/community).
+
+2. Start the databases. Open PowerShell **as administrator**. The MySQL service name depends on the version, for example `MySQL80` or `MySQL97`:
+
+   ```powershell
+   Start-Service MySQL97
+   Start-Service MongoDB
+   ```
+
+3. Install the packages and create `.env`:
+
+   ```powershell
+   npm install
+   ```
+
+   Copy-Item .env.example .env
+   Open `.env` and fill in `DB_PASSWORD` (see [The .env file](#3-the-env-file)).
+
+4. Create the database and add the test data. Enter your MySQL **root** password when asked. Change `9.7` if you have another version:
+
+   ```powershell
+   cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 < database\setup.sql'
+   cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 nordicrent < database\seed.sql'
+   ```
+
+5. Start the server:
+
+   ```powershell
+   npm start
+   ```
+
+### macOS (Terminal)
+
+1. Install everything with [Homebrew](https://brew.sh):
+
+   ```bash
+   brew install node mysql
+   brew tap mongodb/brew
+   brew install mongodb-community
+   ```
+
+2. Start the databases:
+
+   ```bash
+   brew services start mysql
+   brew services start mongodb-community
+   ```
+
+3. Install the packages and create `.env`:
+
+   ```bash
+   npm install
+   ```
+
+   cp .env.example .env
+   Open `.env` and fill in `DB_PASSWORD` (see [The .env file](#3-the-env-file)).
+
+4. Create the database and add the test data. If your root user has no password, just press Enter:
+
+   ```bash
+   mysql -u root -p --default-character-set=utf8mb4 < database/setup.sql
+   mysql -u root -p --default-character-set=utf8mb4 nordicrent < database/seed.sql
+   ```
+
+5. Start the server:
+
+   ```bash
+   npm start
+   ```
+
+### Linux (Ubuntu)
+
+1. Install MySQL with the command below. Install Node.js 20 or newer from [nodejs.org](https://nodejs.org/en/download) and MongoDB by following the [official guide](https://www.mongodb.com/docs/manual/administration/install-on-linux/).
+
+   ```bash
+   sudo apt update
+   sudo apt install mysql-server
+   ```
+
+2. Start the databases:
+
+   ```bash
+   sudo systemctl start mysql
+   sudo systemctl start mongod
+   ```
+
+3. Install the packages and create `.env`:
+
+   ```bash
+   npm install
+   ```
+
+   cp .env.example .env
+   Open `.env` and fill in `DB_PASSWORD` (see [The .env file](#3-the-env-file)).
+
+4. Create the database and add the test data. On Ubuntu the MySQL root user normally logs in with `sudo`:
+
+   ```bash
+   sudo mysql --default-character-set=utf8mb4 < database/setup.sql
+   sudo mysql --default-character-set=utf8mb4 nordicrent < database/seed.sql
+   ```
+
+5. Start the server:
+
+   ```bash
+   npm start
+   ```
+
+### Check that it works (all systems)
+
+| Address                          | What                                            |
+| -------------------------------- | ----------------------------------------------- |
+| http://localhost:3000/           | Frontend (list, create, edit, delete equipment) |
+| http://localhost:3000/api/health | Check that the API responds                     |
+| http://localhost:3000/api-docs   | Swagger UI (the documentation)                  |
+
+Stop the server with **Ctrl + C** in the terminal. The next time, you only need to start the databases and run `npm start`.
+
+---
+
+## 3. The .env file
+
+`.env` holds the settings for your computer. It contains a password, so it must never be committed or handed in.
+
+| Variable      | Meaning                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `PORT`        | Port for the API (3000)                                                                      |
+| `DB_HOST`     | MySQL address (127.0.0.1)                                                                    |
+| `DB_PORT`     | MySQL port (3306)                                                                            |
+| `DB_USER`     | MySQL user created by `setup.sql` (`nordicrent_app`)                                         |
+| `DB_PASSWORD` | Must match the password after `IDENTIFIED BY` in `database/setup.sql`, not the root password |
+| `DB_NAME`     | Database name (`nordicrent`)                                                                 |
+| `MONGO_URI`   | MongoDB address                                                                              |
+| `MONGO_DB`    | MongoDB database name                                                                        |
+
+---
+
+## 4. Troubleshooting
+
+| Problem                                   | Solution                                                                            |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ECONNREFUSED` on port 3306               | MySQL is not running. Start it (step 2).                                            |
+| `Access denied for user 'nordicrent_app'` | `DB_PASSWORD` in `.env` does not match `setup.sql`.                                 |
+| `Unknown database 'nordicrent'`           | Run `setup.sql` and `seed.sql` (step 4).                                            |
+| `EADDRINUSE` on port 3000                 | Another program uses the port. Stop it, or change `PORT` in `.env`.                 |
+| `npm.ps1 cannot be loaded` (Windows)      | Run `npm.cmd install` and `npm.cmd start` instead.                                  |
+| Report routes give 500                    | MongoDB is not running. Start it (step 2).                                          |
+| 400 `UNKNOWN_CATEGORY` or `UNKNOWN_DEPOT` | The name does not exist in the database. The error message lists the allowed names. |
+
+---
+
+## 5. Folder structure
 
 ```text
-NordicRent-API-v2-enkel/
-├── server.js            # Startar servern: läser .env, testar MySQL, öppnar porten
-├── app.js               # Bygger Express-appen: JSON, routes, Swagger UI, frontend, felhantering
-├── package.json         # Projektets namn, paket och "npm start"
-├── .env.example         # Mall för .env (inga riktiga lösenord)
-├── README.md            # Den här filen
-├── STARTING_POINT.md    # Vad som fanns från MySQL-kursen och vad som är nytt
-├── MANUAL_CHECKS.md     # Logg över manuella tester i Postman och Swagger UI
+NordicRent_slut_projectet/
+├── server.js            # Starts the server: reads .env, tests MySQL, opens the port
+├── app.js               # Builds the Express app: JSON, routes, Swagger UI, frontend, errors
+├── package.json         # Project name, packages and "npm start"
+├── .env.example         # Template for .env
+├── README.md            # This file
+├── STARTING_POINT.md    # What came from the MySQL course and what is new
+├── MANUAL_CHECKS.md     # Log of manual tests in Postman and Swagger UI
 │
-├── database/            # SQL-filer från MySQL-kursen (återanvända, inte ändrade)
-│   ├── setup.sql        #   Skapar databasen nordicrent, tabeller och användaren nordicrent_app
-│   ├── seed.sql         #   Testdata (kategorier, depåer, utrustning, kunder, bokningar)
-│   └── queries.sql      #   Övningsfrågor från MySQL-kursen
+├── database/            # SQL files from the MySQL course
+│   ├── setup.sql        #   Creates the database, the tables and the user nordicrent_app
+│   ├── seed.sql         #   Test data
+│   └── queries.sql      #   Practice queries from the MySQL course
 │
-├── docs/                # Dokumentation
-│   └── openapi.yaml     #   OpenAPI 3-beskrivning av alla 15 routes (visas på /api-docs)
+├── docs/
+│   └── openapi.yaml     # OpenAPI 3 description of all 15 routes (shown at /api-docs)
 │
-├── postman/             # Postman-filer att importera
-│   ├── NordicRent_API_v2.postman_collection.json   # Alla anrop (lyckade + fel)
-│   └── NordicRent_Local.postman_environment.json   # Variabler: baseUrl, equipmentId ...
+├── postman/             # Collection and environment to import into Postman
+├── public/              # Frontend (HTML, CSS, JS)
 │
-├── public/              # Färdig frontend (HTML, CSS, JS) – visas på http://localhost:3000/
-│
-└── src/                 # All backendkod
-    ├── db/              # Anslutningar till databaserna
-    │   ├── mysql.js     #   MySQL-pool (mysql2/promise)
-    │   └── mongo.js     #   MongoDB-klient och collectionen condition_reports
-    ├── routes/          # HTTP: läser req, anropar service, väljer statuskod
-    │   ├── equipment.routes.js   # Route 2–7
-    │   ├── lookup.routes.js      # Route 8–9
-    │   ├── booking.routes.js     # Route 10–13
-    │   └── report.routes.js      # Route 14–15
-    ├── services/        # Affärsregler (vad är tillåtet?)
-    │   ├── EquipmentService.js
-    │   ├── BookingService.js
-    │   └── ReportService.js
-    ├── repositories/    # SQL och MongoDB-anrop (ingen HTTP här)
-    │   ├── EquipmentRepository.js
-    │   ├── BookingRepository.js  # + withTransaction (COMMIT/ROLLBACK)
-    │   ├── LookupRepository.js
-    │   └── ReportRepository.js
-    ├── validators/      # Kontrollerar data från klienten innan något sparas
-    │   ├── equipment.js #   validateEquipmentBody, validateEquipmentQuery
-    │   ├── booking.js   #   validateBookingBody, validateStatusBody
-    │   └── report.js    #   validateReportBody
-    ├── middleware/      # Körs av Express mitt i ett anrop
-    │   ├── asyncRoute.js    # Skickar async-fel vidare till felhanteraren
-    │   └── errorHandler.js  # 404 för okända adresser + gemensamt JSON-felformat
-    └── utils/           # Små hjälpfunktioner
-        ├── ApiError.js        # Egen felklass med status och felkod
-        ├── parseId.js         # "7" -> 7, stoppar ogiltiga ID:n (400)
-        ├── requireJsonBody.js # Kräver Content-Type: application/json (415)
-        └── mappers.js         # Databas -> API-JSON (toApiEquipment, toApiBooking ...)
+└── src/                 # All backend code
+    ├── db/              # Connections to MySQL and MongoDB
+    ├── routes/          # HTTP: reads req, calls the service, chooses the status code
+    ├── services/        # Business rules (what is allowed?)
+    ├── repositories/    # SQL and MongoDB calls (no HTTP here)
+    ├── validators/      # Checks data from the client before anything is saved
+    ├── middleware/      # asyncRoute (passes errors on) and errorHandler (JSON errors)
+    └── utils/           # ApiError, parseId, requireJsonBody and mappers
 ```
 
 ---
 
-## 2. Arkitektur: route → service → repository
+## 6. Architecture: route → service → repository
 
 ```text
-Postman / webbläsare / Swagger UI
+Postman / browser / Swagger UI
         │
         ▼
-  routes/       HTTP: läser req.params, req.query, req.body. Väljer 200/201/204.
+  routes/       HTTP: reads req.params, req.query, req.body. Chooses 200/201/204.
         │
         ▼
-  services/     Regler: finns kunden? är utrustningen redan bokad? (400/404/409)
+  services/     Rules: does the customer exist? is the equipment already booked?
         │
         ▼
-  repositories/ SQL med ?-parametrar, transaktioner och MongoDB-anrop
+  repositories/ SQL with ? parameters, transactions and MongoDB calls
         │
         ▼
   MySQL / MongoDB
 ```
 
-- **Klasser:** `EquipmentRepository`, `EquipmentService`, `BookingRepository`, `BookingService`, `LookupRepository`, `ReportRepository`, `ReportService` och felklassen `ApiError`.
-- **Dependency injection** (i `app.js`):
+- **Dependency injection** (in `app.js`): the service receives its repositories from outside, so it does not need to know how the database is connected.
   ```js
   const equipmentRepository = new EquipmentRepository(pool);
   const lookupRepository = new LookupRepository(pool);
@@ -92,49 +237,14 @@ Postman / webbläsare / Swagger UI
     lookupRepository,
   );
   ```
-  `constructor(repository, lookupRepository)` sparar repositoryn i `this.repository` och `this.lookupRepository`. Servicen vet då inte hur databasen ansluts – den får sitt repository utifrån.
-- **Fel:** alla fel kastas som `ApiError` och görs om till JSON i `errorHandler.js`:
-  `{"error":{"code":"INVALID_ID","message":"ID must be a positive integer"}}`. Oväntade fel ger 500 utan SQL-text eller stacktrace.
+- **Errors:** expected errors are thrown as `ApiError` and turned into JSON in `errorHandler.js`:
+  `{"error":{"code":"INVALID_ID","message":"ID must be a positive integer"}}`. Unexpected errors give 500 without SQL text or a stack trace.
 
 ---
 
-## 3. Krav
+## 7. All 15 routes
 
-| Program | Version (testat med)                     |
-| ------- | ---------------------------------------- |
-| Node.js | 20 eller nyare (testat med 26)           |
-| MySQL   | 8 eller nyare (testat med 9.7)           |
-| MongoDB | 6 eller nyare, körs lokalt på port 27017 |
-
----
-
-## 4. Installation
-
-1. **Installera paketen** i projektmappen:
-   ```powershell
-    npm install
-   ```
-2. **Skapa `.env`** genom att kopiera `.env.example` och skriva in ditt lösenord:
-
-## 5. Starta servern
-
-```powershell
-    npm start
-```
-
----
-
-| Adress                           | Vad                                                |
-| -------------------------------- | -------------------------------------------------- |
-| http://localhost:3000/           | Frontend (lista, skapa, ändra, ta bort utrustning) |
-| http://localhost:3000/api/health | Kontroll att API:t svarar                          |
-| http://localhost:3000/api-docs   | Swagger UI (dokumentationen)                       |
-
----
-
-## 6. Alla 15 routes
-
-|  Nr | Metod  | Adress                                                        | Lyckat svar    |
+|  No | Method | Address                                                       | Success        |
 | --: | ------ | ------------------------------------------------------------- | -------------- |
 |   1 | GET    | `/api/health`                                                 | 200            |
 |   2 | GET    | `/api/equipment` (`?status=` `?category=` `?depot=` `?sort=`) | 200 array      |
@@ -152,34 +262,36 @@ Postman / webbläsare / Swagger UI
 |  14 | POST   | `/api/reports`                                                | 201            |
 |  15 | GET    | `/api/reports/equipment/:id`                                  | 200 array      |
 
-### Viktiga regler
+### Important rules
 
-- **Utrustning:** `name`, `category`, `depot`: text med minst 2 tecken. `category` och `depot` måste finnas i `/api/categories` och `/api/depots`. `dailyRate`: tal > 0, högst 100000, högst två decimaler. `status`: `available` eller `unavailable` (i databasen sparas `unavailable` som `maintenance`).
-- **Sortering:** `sort` får bara vara `name`, `-name`, `dailyRate`, `-dailyRate` (vitlista).
-- **DELETE = retire:** utrustningen får status `retired` i databasen. Raden finns kvar så att bokningshistoriken bevaras, men den visas aldrig mer (GET ger 404). Utrustning med en aktiv bokning kan inte tas bort → **409**.
-- **Bokning:** sparas i **en transaktion** (bokning + rader, COMMIT eller ROLLBACK). Servern sätter id, status `confirmed` och pris (dagspris × antal × dagar). Utrustningsraderna låses med `FOR UPDATE` så att två samtidiga bokningar inte kan dubbelboka.
-  - Okänd kund eller utrustning → 400
-  - Utrustningen redan bokad under samma datum → **409** `BOOKING_CONFLICT`
-- **Statusbyten:** `pending → confirmed/cancelled`, `confirmed → cancelled/completed`. Övriga → **409** `INVALID_STATUS_CHANGE`.
-- **Rapporter:** sparas i MongoDB. Utrustningen måste finnas i MySQL, annars 404. `_id` visas som `id`.
+- **Equipment:** `name`, `category` and `depot` are text with at least 2 characters. `category` and `depot` must exist in `/api/categories` and `/api/depots`. `dailyRate` is a number above 0, at most 100000, with at most two decimals. `status` is `available` or `unavailable` (saved as `maintenance` in the database).
+- **Sorting:** `sort` can only be `name`, `-name`, `dailyRate` or `-dailyRate` (whitelist).
+- **DELETE = retire:** the equipment gets the status `retired`. The row is kept so that the booking history is preserved, but it is never shown again (GET gives 404). Equipment with an active booking cannot be deleted → **409**.
+- **Bookings:** saved in **one transaction** (booking + lines, COMMIT or ROLLBACK). The server sets the id, the status `confirmed` and the price (daily price × quantity × days). The equipment rows are locked with `FOR UPDATE`, so two simultaneous bookings cannot double-book.
+  - Unknown customer or equipment → 400
+  - Equipment already booked on the same dates → **409** `BOOKING_CONFLICT`
+- **Status changes:** `pending → confirmed/cancelled`, `confirmed → cancelled/completed`. All others → **409** `INVALID_STATUS_CHANGE`.
+- **Reports:** saved in MongoDB. The equipment must exist in MySQL, otherwise 404. `_id` is shown as `id`.
 
-### Statuskoder
+### Status codes
 
-| Kod             | När                                                                  |
-| --------------- | -------------------------------------------------------------------- |
-| 200 / 201 / 204 | Lyckad läsning/ändring / skapad / borttagen                          |
-| 400             | Ogiltigt ID, ogiltig data, okänt fält, trasig JSON                   |
-| 404             | Resursen eller adressen finns inte                                   |
-| 409             | Dubbelbokning, otillåtet statusbyte, borttagning av bokad utrustning |
-| 413             | JSON-bodyn är större än 16 KB                                        |
-| 415             | Fel `Content-Type` (inte `application/json`)                         |
-| 500             | Oväntat serverfel (detaljer bara i terminalen)                       |
+| Code            | When                                                               |
+| --------------- | ------------------------------------------------------------------ |
+| 200 / 201 / 204 | Read or updated / created / deleted                                |
+| 400             | Invalid ID, invalid data, unknown field, broken JSON               |
+| 404             | The resource or address does not exist                             |
+| 409             | Double booking, forbidden status change, deleting booked equipment |
+| 413             | The JSON body is larger than 16 KB                                 |
+| 415             | Wrong `Content-Type` (not `application/json`)                      |
+| 500             | Unexpected server error (details only in the terminal)             |
 
 ---
 
-## 7. Exempelanrop
+## 8. Example requests
 
-**Skapa utrustning** – `POST /api/equipment`
+The test data is in Swedish, so category names such as `Tält` (tent) must be written exactly like this.
+
+**Create equipment** – `POST /api/equipment`
 
 ```json
 {
@@ -191,22 +303,11 @@ Postman / webbläsare / Swagger UI
 }
 ```
 
-Svar `201 Created`, header `Location: /api/equipment/9`:
+Response: `201 Created` with the header `Location: /api/equipment/9` and the created object, including its `id`.
 
-```json
-{
-  "id": 9,
-  "name": "Tält 3p Lätt",
-  "category": "Tält",
-  "depot": "NordicRent City",
-  "dailyRate": 179,
-  "status": "available"
-}
-```
+**Change one field** – `PATCH /api/equipment/9` with `{ "dailyRate": 159 }` → 200
 
-**Ändra ett fält** – `PATCH /api/equipment/9` med `{ "dailyRate": 159 }` → 200
-
-**Skapa bokning** – `POST /api/bookings`
+**Create a booking** – `POST /api/bookings`
 
 ```json
 {
@@ -217,28 +318,27 @@ Svar `201 Created`, header `Location: /api/equipment/9`:
 }
 ```
 
-Samma anrop igen → `409 {"error":{"code":"BOOKING_CONFLICT", ...}}`
+The same request again → `409 {"error":{"code":"BOOKING_CONFLICT", ...}}`
 
-**Avboka** – `PATCH /api/bookings/4/status` med `{ "status": "cancelled" }` → 200
+**Cancel a booking** – `PATCH /api/bookings/4/status` with `{ "status": "cancelled" }` → 200
 
-**Rapport** – `POST /api/reports`
+**Create a report** – `POST /api/reports`
 
 ```json
 {
   "equipmentId": 1,
-  "notes": "Kontrollerat remmar",
-  "checklist": ["remmar", "spännen"],
+  "notes": "Checked the straps",
+  "checklist": ["straps", "buckles"],
   "damageFlag": false
 }
 ```
 
 ---
 
-## 8. Postman
+## 9. Postman
 
-1. Postman → **Import** → välj båda filerna i `postman/`.
-2. Välj environment **NordicRent Local** uppe till höger.
-3. Skicka anropen ett i taget med **Send**. Body skickas som **raw → JSON**.
-4. Efter `POST create equipment`: kopiera `id` från svaret till variabeln `newEquipmentId`. Efter `POST booking with line items`: kopiera `id` till `newBookingId`.
-5. Kör `POST overlapping booking -> 409` **innan** du avbokar bokningen.
-6. Spara och exportera din egen Collection och Environment (Export → Collection v2.1) till `postman/`.
+1. In Postman, choose **Import** and select both files in `postman/`.
+2. Select the environment **NordicRent Local** in the top right corner.
+3. Send the requests one at a time with **Send**. The body is sent as **raw → JSON**.
+4. After `POST create equipment`, copy `id` from the response to the variable `newEquipmentId`. After `POST booking with line items`, copy `id` to `newBookingId`.
+5. Run `POST overlapping booking -> 409` **before** you cancel the booking.

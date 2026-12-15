@@ -1,4 +1,4 @@
-//*skickar fel från async-routes vidare till felhanteraren.
+//* Passes errors from async routes on to the error handler.
 
 function asyncRoute(handler) {
   return (req, res, next) => {

@@ -1,11 +1,11 @@
-//* kräver att klienten skickar JSON.
-//? Används i POST, PUT och PATCH. Om klienten skickar t.ex. text/plain
-// ? svarar vi 415 Unsupported Media Type.
+//* Requires the client to send JSON.
+//? Used in POST, PUT and PATCH. If the client sends e.g. text/plain
+// ? we respond with 415 Unsupported Media Type.
 
 const { ApiError } = require("./ApiError");
 
 function requireJsonBody(req) {
-  // req.is() tittar på headern Content-Type i anropet.
+  // req.is() looks at the Content-Type header of the request.
   if (!req.is("application/json")) {
     throw new ApiError(
       415,

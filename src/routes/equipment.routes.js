@@ -1,4 +1,4 @@
-//* tar emot anropen – routes 2–7 (utrustning).
+//* Receives the requests – routes 2–7 (equipment).
 //!routes 2–7
 
 const express = require("express");
@@ -37,7 +37,7 @@ function createEquipmentRouter(service) {
       requireJsonBody(req);
       const data = validateEquipmentBody(req.body, { partial: false });
       const created = await service.create(data);
-      res.location(`/api/equipment/${created.id}`); // *Var den nya resursen kan läsas
+      res.location(`/api/equipment/${created.id}`); // *Where the new resource can be read
       res.status(201).json(created);
     }),
   );

@@ -1,4 +1,4 @@
-//* läser och sparar rapporter i MongoDB.
+//* Reads and saves reports in MongoDB.
 
 class ReportRepository {
   constructor(collection) {
@@ -18,7 +18,7 @@ class ReportRepository {
     return doc;
   }
 
-  //? Alla rapporter för en utrustning, nyaste först.
+  //? All reports for one equipment item, newest first.
   async findByEquipmentId(equipmentId) {
     return this.collection
       .find({ equipmentId: equipmentId })
