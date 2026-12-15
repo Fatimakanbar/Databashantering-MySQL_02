@@ -228,6 +228,11 @@ Postman / browser / Swagger UI
   MySQL / MongoDB
 ```
 
+- **Classes:**
+  - `EquipmentRepository` contains the SQL for equipment, such as `findAll` and `findById`. It knows nothing about HTTP.
+  - `EquipmentService` contains the rules. It gives 404 if the equipment is missing and 400 if the category or depot does not exist.
+  - The other classes work the same way: `BookingRepository`, `BookingService`, `LookupRepository`, `ReportRepository` and `ReportService`. `ApiError` is the error class.
+- **Constructor:** `constructor(repository, lookupRepository)` in `EquipmentService` saves the repositories in `this.repository` and `this.lookupRepository`, so the methods can use them.
 - **Dependency injection** (in `app.js`): the service receives its repositories from outside, so it does not need to know how the database is connected.
   ```js
   const equipmentRepository = new EquipmentRepository(pool);

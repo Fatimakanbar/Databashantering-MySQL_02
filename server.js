@@ -11,7 +11,7 @@ const port = Number(process.env.PORT || 3000);
 async function start() {
   try {
     await pool.query("SELECT 1");
-    console.log("MySQL: ansluten");
+    console.log("MySQL: connected");
 
     const app = createApp();
     app.listen(port, () => {
@@ -20,7 +20,7 @@ async function start() {
     });
   } catch (error) {
     console.error(
-      "Kunde inte starta. Kontrollera .env och att MySQL körs:",
+      "Could not start. Check .env and that MySQL is running:",
       error.message,
     );
     process.exitCode = 1;

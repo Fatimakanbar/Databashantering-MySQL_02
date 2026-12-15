@@ -3,8 +3,8 @@ info:
   title: NordicRent API v2
   version: 2.0.0
   description: |
-    REST API för uthyrning av friluftsutrustning (MySQL + MongoDB).
-    Alla fel har formatet {"error":{"code":"...","message":"..."}}.
+    REST API for renting out outdoor equipment (MySQL + MongoDB).
+    All errors have the format {"error":{"code":"...","message":"..."}}.
 servers:
   - url: /
 
@@ -13,15 +13,15 @@ paths:
   /api/health:
     get:
       tags: [Health]
-      summary: Kontrollera att API:t svarar
+      summary: Check that the API responds
       responses:
-        "200": { description: 'API:t svarar med {"status":"ok"}' }
+        "200": { description: 'The API responds with {"status":"ok"}' }
 
   # 2 and 4. List and create equipment
   /api/equipment:
     get:
       tags: [Equipment]
-      summary: Lista utrustning (svarar alltid med en array)
+      summary: List equipment (always returns an array)
       parameters:
         - name: status
           in: query
@@ -40,7 +40,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
     post:
       tags: [Equipment]
-      summary: Skapa utrustning (alla fem fält krävs)
+      summary: Create equipment (all five fields are required)
       requestBody: { $ref: "#/components/requestBodies/EquipmentInput" }
       responses:
         "201": { $ref: "#/components/responses/EquipmentCreated" }
@@ -53,14 +53,14 @@ paths:
       - $ref: "#/components/parameters/Id"
     get:
       tags: [Equipment]
-      summary: Hämta en utrustning
+      summary: Get one equipment item
       responses:
         "200": { $ref: "#/components/responses/Equipment" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
     put:
       tags: [Equipment]
-      summary: Ersätt alla fem fält
+      summary: Replace all five fields
       requestBody: { $ref: "#/components/requestBodies/EquipmentInput" }
       responses:
         "200": { $ref: "#/components/responses/Equipment" }
@@ -69,7 +69,7 @@ paths:
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
     patch:
       tags: [Equipment]
-      summary: Ändra bara de fält som skickas (minst ett)
+      summary: Change only the fields that are sent (at least one)
       requestBody: { $ref: "#/components/requestBodies/EquipmentPatch" }
       responses:
         "200": { $ref: "#/components/responses/Equipment" }
@@ -78,9 +78,9 @@ paths:
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
     delete:
       tags: [Equipment]
-      summary: Ta bort (status retired). Aktiv bokning ger 409.
+      summary: Delete (status retired). An active booking gives 409.
       responses:
-        "204": { description: Borttagen, ingen body }
+        "204": { description: "Deleted, no body" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -89,13 +89,13 @@ paths:
   /api/categories:
     get:
       tags: [Lookups]
-      summary: Lista kategorier
+      summary: List categories
       responses:
         "200": { $ref: "#/components/responses/LookupList" }
   /api/depots:
     get:
       tags: [Lookups]
-      summary: Lista depåer
+      summary: List depots
       responses:
         "200": { $ref: "#/components/responses/LookupList" }
 
@@ -103,12 +103,12 @@ paths:
   /api/bookings:
     get:
       tags: [Bookings]
-      summary: Lista bokningar med rader
+      summary: List bookings with lines
       responses:
         "200": { $ref: "#/components/responses/BookingList" }
     post:
       tags: [Bookings]
-      summary: Skapa bokning i en transaktion. Dubbelbokning ger 409.
+      summary: Create a booking in one transaction. Double booking gives 409.
       requestBody: { $ref: "#/components/requestBodies/BookingInput" }
       responses:
         "201": { $ref: "#/components/responses/BookingCreated" }
@@ -122,7 +122,7 @@ paths:
       - $ref: "#/components/parameters/Id"
     get:
       tags: [Bookings]
-      summary: Hämta en bokning med rader
+      summary: Get one booking with lines
       responses:
         "200": { $ref: "#/components/responses/Booking" }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -134,7 +134,7 @@ paths:
       - $ref: "#/components/parameters/Id"
     patch:
       tags: [Bookings]
-      summary: Ändra status, t.ex. avboka. Otillåtet byte ger 409.
+      summary: Change status, e.g. cancel. A forbidden change gives 409.
       requestBody: { $ref: "#/components/requestBodies/BookingStatusInput" }
       responses:
         "200": { $ref: "#/components/responses/Booking" }
@@ -147,7 +147,7 @@ paths:
   /api/reports:
     post:
       tags: [Reports]
-      summary: Spara en rapport i MongoDB (utrustningen måste finnas)
+      summary: Save a report in MongoDB (the equipment must exist)
       requestBody: { $ref: "#/components/requestBodies/ReportInput" }
       responses:
         "201": { $ref: "#/components/responses/ReportCreated" }
@@ -161,7 +161,7 @@ paths:
       - $ref: "#/components/parameters/Id"
     get:
       tags: [Reports]
-      summary: Lista rapporter för en utrustning (nyaste först)
+      summary: List reports for one equipment item (newest first)
       responses:
         "200": { $ref: "#/components/responses/ReportList" }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -174,7 +174,7 @@ components:
       name: id
       in: path
       required: true
-      description: Positivt heltal
+      description: Positive integer
       schema: { type: integer, minimum: 1, example: 1 }
 
   # What the client sends in the body (POST, PUT, PATCH)
@@ -208,79 +208,79 @@ components:
   # What the server responds with
   responses:
     Equipment:
-      description: Utrustningen
+      description: The equipment
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Equipment" }
     EquipmentList:
-      description: Lista med utrustning
+      description: List of equipment
       content:
         application/json:
           schema:
             type: array
             items: { $ref: "#/components/schemas/Equipment" }
     EquipmentCreated:
-      description: Skapad. Headern Location visar adressen.
+      description: Created. The Location header shows the address.
       headers:
         Location: { schema: { type: string, example: /api/equipment/9 } }
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Equipment" }
     LookupList:
-      description: Lista med id och namn
+      description: List of ids and names
       content:
         application/json:
           schema:
             type: array
             items: { $ref: "#/components/schemas/Lookup" }
     Booking:
-      description: Bokningen med rader
+      description: The booking with lines
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Booking" }
     BookingList:
-      description: Alla bokningar
+      description: All bookings
       content:
         application/json:
           schema:
             type: array
             items: { $ref: "#/components/schemas/Booking" }
     BookingCreated:
-      description: Skapad. Headern Location visar adressen.
+      description: Created. The Location header shows the address.
       headers:
         Location: { schema: { type: string, example: /api/bookings/4 } }
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Booking" }
     ReportCreated:
-      description: Rapporten sparades
+      description: The report was saved
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Report" }
     ReportList:
-      description: Rapporterna (kan vara en tom array)
+      description: The reports (can be an empty array)
       content:
         application/json:
           schema:
             type: array
             items: { $ref: "#/components/schemas/Report" }
     BadRequest:
-      description: Ogiltigt id, ogiltig data, okänt fält eller trasig JSON
+      description: Invalid id, invalid data, unknown field or broken JSON
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     NotFound:
-      description: Finns inte
+      description: Not found
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     Conflict:
-      description: Krockar med befintlig data, t.ex. dubbelbokning
+      description: Conflicts with existing data, e.g. double booking
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     UnsupportedMediaType:
-      description: Content-Type är inte application/json
+      description: Content-Type is not application/json
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -396,9 +396,9 @@ components:
       additionalProperties: false
       properties:
         equipmentId: { type: integer, example: 1 }
-        notes: { type: string, example: Kontrollerat remmar }
+        notes: { type: string, example: Checked the straps }
         checklist:
           type: array
           items: { type: string }
-          example: [pinnar, tältduk]
+          example: [pegs, tent fabric]
         damageFlag: { type: boolean, example: false }
